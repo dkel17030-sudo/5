@@ -1,0 +1,83 @@
+import random
+
+# 初始化牌堆
+suits = ['♠', '♥', '♦', '♣']
+ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']
+deck = [rank + suit for rank in ranks for suit in suits]
+
+def deal_card(deck):
+    card = random.choice(deck)
+    deck.remove(card)
+    return card
+
+def calculate_score(hand):
+    score = 0
+    aces = 0
+    for card in hand:
+        rank = card[:-1]  # 去掉花色
+        if rank in ['J', 'Q', 'K']:
+            score += 10
+        elif rank == 'A':
+            score += 11
+            aces += 1
+        else:
+            score += int(rank)
+    # A 可以算 1 或 11
+    while score > 21 and aces:
+        score -= 10
+        aces -= 1
+    return score
+
+def display_hands(player_hand, dealer_hand, hide_dealer=True):
+    print("\n玩家手牌:", ' '.join(player_hand), " 点数:", calculate_score(player_hand))
+    if hide_dealer:
+        print("庄家手牌:", dealer_hand[0], "??")
+    else:
+        print("庄家手牌:", ' '.join(dealer_hand), " 点数:", calculate_score(dealer_hand))
+
+def blackjack():
+    game_deck = deck.copy()
+    player_hand = [deal_card(game_deck), deal_card(game_deck)]
+    dealer_hand = [deal_card(game_deck), deal_card(game_deck)]
+
+    display_hands(player_hand, dealer_hand)
+
+    # 玩家回合
+    while True:
+        move = input("\n输入 'h' 要牌，'s' 停牌: ").lower()
+        if move == 'h':
+            player_hand.append(deal_card(game_deck))
+            display_hands(player_hand, dealer_hand)
+            if calculate_score(player_hand) > 21:
+                print("玩家爆掉了！庄家获胜！")
+                return
+        elif move == 's':
+            break
+        else:
+            print("请输入 h 或 s")
+
+    # 庄家回合
+    while calculate_score(dealer_hand) < 17:
+        dealer_hand.append(deal_card(game_deck))
+
+    display_hands(player_hand, dealer_hand, hide_dealer=False)
+
+    player_score = calculate_score(player_hand)
+    dealer_score = calculate_score(dealer_hand)
+
+    if dealer_score > 21:
+        print("庄家爆掉了！玩家获胜！")
+    elif player_score > dealer_score:
+        print("玩家获胜！")
+    elif player_score < dealer_score:
+        print("庄家获胜！")
+    else:
+        print("平局！")
+
+if __name__ == "__main__":
+    while True:
+        blackjack()
+        again = input("\n再来一局吗？(y/n): ").lower()
+        if again != 'y':
+            print("游戏结束！")
+            break
